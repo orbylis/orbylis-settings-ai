@@ -61,6 +61,11 @@ void test_watch () {
     assert_true (AI.AgentList.watch_done ("not-signed-in", "signed-in"));
 }
 
+void test_without () {
+    assert_cmpstrv (AI.AgentList.without ({ "a.b", "c.d", "e.f" }, "c.d"), { "a.b", "e.f" });
+    assert_cmpuint (AI.AgentList.without ({ "a.b" }, "a.b").length, CompareOperator.EQ, 0);
+}
+
 int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/agents/installed-only", test_installed_only);
@@ -69,5 +74,6 @@ int main (string[] args) {
     Test.add_func ("/agents/default/none-installed", test_default_none_installed);
     Test.add_func ("/agents/terminal-argv", test_terminal_argv);
     Test.add_func ("/agents/watch", test_watch);
+    Test.add_func ("/agents/without", test_without);
     return Test.run ();
 }

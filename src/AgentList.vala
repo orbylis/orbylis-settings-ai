@@ -48,6 +48,18 @@ namespace AI.AgentList {
         return installed.length > 0 ? 0 : -1;
     }
 
+    /** The app IDs with one taken out. */
+    public string[] without (string[] apps, string app_id) {
+        string[] kept = {};
+        foreach (var app in apps) {
+            if (app != app_id) {
+                kept += app;
+            }
+        }
+
+        return kept;
+    }
+
     /** Terminal's -e takes the whole command as one string; anything after it is read as Terminal's own options. */
     public string[] terminal_argv (string terminal, string program, string action, string id) {
         return { terminal, "-e", "%s %s --agent %s".printf (program, action, id) };

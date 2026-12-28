@@ -13,6 +13,7 @@
  */
 public class AI.AgentsSection : Gtk.Box {
     private const string SCHEMA = "com.oculusdesktop.agent";
+    private const string TASK_APPS = "task-apps";
 
     public static bool available () {
         var source = SettingsSchemaSource.get_default ();
@@ -99,8 +100,44 @@ public class AI.AgentsSection : Gtk.Box {
             ));
         }
 
+        // An oculus-agent without the task service has no such list
+        if (settings.settings_schema.has_key (TASK_APPS)) {
+            var apps_header = new Granite.HeaderLabel (_("Apps that can use agents without asking")) {
+                secondary_text = _("You chose “Always Allow” for them. They can give an agent files to work on in the background.")
+            };
+            var app_rows = AI.Page.card_list ();
+            append (apps_header);
+            append (app_rows);
+            settings.changed[TASK_APPS].connect (() => show_apps (apps_header, app_rows));
+            show_apps (apps_header, app_rows);
+        }
+
         // Each time the page is shown: something may have been installed since
         map.connect (() => refresh.begin ());
+    }
+
+    /** The apps chosen with "Always Allow", each with a way to take that back. Left out when there are none. */
+    private void show_apps (Gtk.Widget header, Gtk.ListBox rows) {
+        var apps = settings.get_strv (TASK_APPS);
+        header.visible = rows.visible = apps.length > 0;
+        AI.Page.clear_list (rows);
+        foreach (var app_id in apps) rows.append (app_row (app_id));
+    }
+
+    private Gtk.ListBoxRow app_row (string app_id) {
+        var info = new DesktopAppInfo (app_id + ".desktop");
+        var icon = info != null ? info.get_icon () : null;
+        var box = new Gtk.Box (HORIZONTAL, 12);
+        box.append (new Gtk.Image.from_gicon (icon ?? new ThemedIcon ("application-default-icon")) { pixel_size = 32 });
+        // An app that has since been removed is named by its ID
+        box.append (new Gtk.Label (info != null ? info.get_display_name () : app_id) { halign = START, hexpand = true, xalign = 0 });
+        var remove = new Gtk.Button.with_label (_("Remove")) { valign = CENTER };
+        var id = app_id;
+        remove.clicked.connect (() => {
+            settings.set_strv (TASK_APPS, AI.AgentList.without (settings.get_strv (TASK_APPS), id));
+        });
+        box.append (remove);
+        return new Gtk.ListBoxRow () { child = box, activatable = false };
     }
 
     /** Puts the Oculus skills in place for this account, or takes them away, after a setting that decides it changed. */

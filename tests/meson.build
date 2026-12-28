@@ -32,7 +32,7 @@ page_test = executable(
     install: false,
 )
 
-foreach area : ['general', 'agent-defaults', 'models', 'providers', 'tools']
+foreach area : ['general', 'agent-defaults', 'task-apps', 'models', 'providers', 'tools']
     test(area, page_test,
         args: [area],
         depends: test_schemas,

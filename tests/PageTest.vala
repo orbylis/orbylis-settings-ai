@@ -1,4 +1,4 @@
-/* usage: page-test general|agent-defaults|models|providers|tools */
+/* usage: page-test general|agent-defaults|task-apps|models|providers|tools */
 
 [CCode (cname = "g_assert_cmpint", cheader_filename = "glib.h")]
 extern void assert_cmpint64 (int64 n1, CompareOperator cmp, int64 n2);
@@ -176,6 +176,24 @@ void test_agent_defaults () {
     assert_cmpstr (dropdown_names (dropdown), CompareOperator.EQ, "No agents installed");
     assert_false (dropdown.sensitive);
     assert_cmpstr (agent_settings.get_string ("default-agent"), CompareOperator.EQ, "codex");
+}
+
+/* Apps allowed with "Always Allow" are listed only when there are some, and each can be removed */
+void test_task_apps () {
+    var agent_settings = new Settings ("com.oculusdesktop.agent");
+    agent_settings.set_strv ("task-apps", { "org.example.One", "org.example.Two" });
+    var section = new AI.AgentsSection ();
+    show (section);
+    wait_label (section, "org.example.One");
+    assert_nonnull (label_with (section, "org.example.Two"));
+
+    press (row_titled (section, "org.example.One"), "Remove");
+    wait_until (() => label_with (section, "org.example.One") == null);
+    assert_cmpstrv (agent_settings.get_strv ("task-apps"), { "org.example.Two" });
+
+    press (row_titled (section, "org.example.Two"), "Remove");
+    wait_until (() => label_with (section, "org.example.Two") == null);
+    assert_cmpuint (agent_settings.get_strv ("task-apps").length, CompareOperator.EQ, 0);
 }
 
 void test_general () {
@@ -572,6 +590,7 @@ int main (string[] args) {
     var suite = new TestSuite ("ai");
     switch (area) {
         case "general": suite.add (new TestCase ("general", page_up, test_general, page_down)); break;
+        case "task-apps": suite.add (new TestCase ("task-apps", page_up, test_task_apps, page_down)); break;
         case "agent-defaults": suite.add (new TestCase ("agent-defaults", page_up, test_agent_defaults, page_down)); break;
         case "models": suite.add (new TestCase ("models", page_up, test_models, page_down)); break;
         case "providers": suite.add (new TestCase ("providers", page_up, test_providers, page_down)); break;
