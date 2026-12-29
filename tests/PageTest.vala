@@ -124,7 +124,7 @@ const string AGENTS = """[
  {"id":"codex","name":"Codex","state":"not-signed-in","local":"untested"},
  {"id":"other","name":"Other","state":"signed-in","local":"no","local_note":"Cloud only"}]""";
 
-/* oculus-agent and the terminal, as scripts that write down what they were asked */
+/* orbylis-agent and the terminal, as scripts that write down what they were asked */
 void stand_in_agent () {
     write_file ("agents.json", AGENTS);
     write_file ("agent", """#!/bin/sh
@@ -139,8 +139,8 @@ esac
 printf '%s\n' "$@" >> "$HOME/terminal.log"
 sed -i 's/"not-installed"/"signed-in"/' "$HOME/agents.json"
 """, 0700);
-    Environment.set_variable ("OCULUS_AGENT_PROGRAM", Path.build_filename (home, "agent"), true);
-    Environment.set_variable ("OCULUS_AGENT_TERMINAL", Path.build_filename (home, "terminal"), true);
+    Environment.set_variable ("ORBYLIS_AGENT_PROGRAM", Path.build_filename (home, "agent"), true);
+    Environment.set_variable ("ORBYLIS_AGENT_TERMINAL", Path.build_filename (home, "terminal"), true);
 }
 
 /* Terminal is given -e and the whole command as one argument */
@@ -161,7 +161,7 @@ string dropdown_names (Gtk.DropDown dropdown) {
 
 /* A saved default that is not installed gives way to one that is; with none installed there is nothing to choose */
 void test_agent_defaults () {
-    var agent_settings = new Settings ("com.oculusdesktop.agent");
+    var agent_settings = new Settings ("org.orbylis.agent");
 
     agent_settings.set_string ("default-agent", "claude");
     var section = new AI.AgentsSection ();
@@ -184,7 +184,7 @@ void test_agent_defaults () {
 
 /* The model row follows the default agent, and saves a choice for that agent only */
 void test_agent_model () {
-    var agent_settings = new Settings ("com.oculusdesktop.agent");
+    var agent_settings = new Settings ("org.orbylis.agent");
     write_file ("models-codex.json", """{"choice":"local:small","models":[
         {"id":"cloud:big","name":"Big","group":"cloud","follows":false,"missing":false},
         {"id":"local:small","name":"Small","group":"local","follows":false,"missing":false}]}""");
@@ -213,7 +213,7 @@ void test_agent_model () {
 
 /* Apps allowed with "Always Allow" are listed only when there are some, and each can be removed */
 void test_task_apps () {
-    var agent_settings = new Settings ("com.oculusdesktop.agent");
+    var agent_settings = new Settings ("org.orbylis.agent");
     agent_settings.set_strv ("task-apps", { "org.example.One", "org.example.Two" });
     var section = new AI.AgentsSection ();
     show (section);
@@ -234,8 +234,8 @@ void test_general () {
     var page = (AI.Page) plug.get_widget ();
     assert_true (page == plug.get_widget ());
     show (page);
-    var agent_settings = new Settings ("com.oculusdesktop.agent");
-    var ai_settings = new Settings ("com.oculusdesktop.ai");
+    var agent_settings = new Settings ("org.orbylis.agent");
+    var ai_settings = new Settings ("org.orbylis.ai");
     var stack = (Gtk.Stack) find_all (page, typeof (Gtk.Stack))[0];
 
     Gee.TreeMap<string, string>? results = null;
@@ -508,9 +508,9 @@ void test_providers () {
     var policy = (Gtk.DropDown) find_all (notes, typeof (Gtk.DropDown))[0];
     assert_cmpuint (policy.selected, CompareOperator.EQ, 1);
     policy.selected = 0;
-    wait_call ("POST /oculus/v1/prefs?app=com.example.Notes {\"policy\":\"ask\"}");
+    wait_call ("POST /orbylis/v1/prefs?app=com.example.Notes {\"policy\":\"ask\"}");
     press (mail, "Ask Again");
-    wait_call ("POST /oculus/v1/prefs?app=com.example.Mail {\"consent_clear\":true}");
+    wait_call ("POST /orbylis/v1/prefs?app=com.example.Mail {\"consent_clear\":true}");
 }
 
 void test_tools () {
@@ -521,7 +521,7 @@ void test_tools () {
         {"name":"mail.send","description":"Send a message.","tier":"act","permissions":["mail.write"],"undoable":true},
         {"name":"mail.purge","tier":"act","permissions":["files:/tmp"]},
         {"name":"mail.draft","tier":"draft","permissions":["calendar.read"]}]}""");
-    var settings = new Settings ("com.oculusdesktop.ai");
+    var settings = new Settings ("org.orbylis.ai");
     settings.set_value ("tool-permissions", new Variant.parsed ("{'com.example.Mail|mail.write': 'allow'}"));
 
     var section = new AI.ToolsSection (dir);
@@ -598,7 +598,7 @@ int main (string[] args) {
     Environment.set_variable ("XDG_DATA_HOME", Path.build_filename (home, "data"), true);
     Environment.set_variable ("XDG_CONFIG_HOME", Path.build_filename (home, "config"), true);
     var socket = Path.build_filename (home, "api.sock");
-    Environment.set_variable ("OCULUS_MODELS_SOCKET", socket, true);
+    Environment.set_variable ("ORBYLIS_MODELS_SOCKET", socket, true);
 
     var display = Environment.get_variable ("DISPLAY"); // up () unsets it
     var bus = new TestDBus (TestDBusFlags.NONE);

@@ -5,7 +5,7 @@ foreach page : ['models', 'providers', 'tools']
             install_data(
                 join_paths('icons', page, size + '.svg'),
                 install_dir: get_option('datadir') / 'icons' / 'hicolor' / '@0@x@0@@1@'.format(size, scale) / 'apps',
-                rename: 'com.oculusdesktop.settings.ai.@0@.svg'.format(page)
+                rename: 'org.orbylis.settings.ai.@0@.svg'.format(page)
             )
         endforeach
     endforeach

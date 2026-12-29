@@ -1,9 +1,9 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-[DBus (name = "com.oculusdesktop.Models1")]
+[DBus (name = "org.orbylis.Models1")]
 public interface AI.ModelsService : Object {
     public abstract async string get_hardware () throws DBusError, IOError;
     public abstract async string get_catalog () throws DBusError, IOError;
@@ -35,13 +35,13 @@ public interface AI.ModelsService : Object {
     public signal void install_progress (string id, string json);
 }
 
-// What the page needs from the model service (oculus-modelsd, started on the first call).
+// What the page needs from the model service (orbylis-modelsd, started on the first call).
 public class AI.ModelsClient : Object {
     public ModelsService service { get; private set; }
 
     public async bool connect_to_service () {
         try {
-            service = yield Bus.get_proxy<ModelsService> (BusType.SESSION, "com.oculusdesktop.Models1", "/com/oculusdesktop/Models1");
+            service = yield Bus.get_proxy<ModelsService> (BusType.SESSION, "org.orbylis.Models1", "/org/orbylis/Models1");
             yield service.get_hardware ();
             return true;
         } catch (Error e) {

@@ -1,18 +1,18 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
  * The coding agent controls: which agent opens with the shortcut, whether a snapshot is taken before one runs without
- * asking, and whether agents are pointed at the models on this computer. These are the settings of oculus-agent;
+ * asking, and whether agents are pointed at the models on this computer. These are the settings of orbylis-agent;
  * the section is left out when it is not installed.
  *
- * It also lists every agent oculus-agent knows (it prints the list as JSON), says whether each is installed and
+ * It also lists every agent orbylis-agent knows (it prints the list as JSON), says whether each is installed and
  * signed in, and installs or signs in on a terminal, where the person can see and answer what the agent asks.
  */
 public class AI.AgentsSection : Gtk.Box {
-    private const string SCHEMA = "com.oculusdesktop.agent";
+    private const string SCHEMA = "org.orbylis.agent";
     private const string TASK_APPS = "task-apps";
     private const string MODELS = "models";
 
@@ -28,7 +28,7 @@ public class AI.AgentsSection : Gtk.Box {
     // The ones in the dropdown
     private AI.Agent[] installed = {};
     private bool updating = false;
-    // The model row; null with an oculus-agent that cannot list models
+    // The model row; null with an orbylis-agent that cannot list models
     private Gtk.DropDown? model_dropdown = null;
     private AI.ModelOption[] models = {};
     // Which look at the models is the newest, so that a slow one for another agent is dropped
@@ -37,7 +37,7 @@ public class AI.AgentsSection : Gtk.Box {
     private uint watch_id = 0;
 
     private static string program () {
-        return Environment.get_variable ("OCULUS_AGENT_PROGRAM") ?? "oculus-agent";
+        return Environment.get_variable ("ORBYLIS_AGENT_PROGRAM") ?? "orbylis-agent";
     }
 
     construct {
@@ -96,7 +96,7 @@ public class AI.AgentsSection : Gtk.Box {
             snapshot_switch
         ));
 
-        // An oculus-agent that cannot list models has only this switch
+        // An orbylis-agent that cannot list models has only this switch
         if (!has_models) {
             var local_switch = new Gtk.Switch () {
                 halign = END,
@@ -111,7 +111,7 @@ public class AI.AgentsSection : Gtk.Box {
             ));
         }
 
-        // An oculus-agent from before the skills has no such key
+        // An orbylis-agent from before the skills has no such key
         if (settings.settings_schema.has_key ("system-skills")) {
             var skills_switch = new Gtk.Switch () {
                 halign = END,
@@ -122,12 +122,12 @@ public class AI.AgentsSection : Gtk.Box {
             settings.changed["system-skills"].connect (sync_skills);
             append (row (
                 _("Teach agents about this computer"),
-                _("Gives them instructions for Oculus Desktop: changing settings, installing apps, finding out why something crashed and reporting it."),
+                _("Gives them instructions for Orbylis Desktop: changing settings, installing apps, finding out why something crashed and reporting it."),
                 skills_switch
             ));
         }
 
-        // An oculus-agent without the task service has no such list
+        // An orbylis-agent without the task service has no such list
         if (settings.settings_schema.has_key (TASK_APPS)) {
             var apps_header = new Granite.HeaderLabel (_("Apps that can use agents without asking")) {
                 secondary_text = _("You chose “Always Allow” for them. They can give an agent files to work on in the background.")
@@ -163,7 +163,7 @@ public class AI.AgentsSection : Gtk.Box {
         return factory;
     }
 
-    /** Asks oculus-agent what the default agent can run with. The first time can take a while. */
+    /** Asks orbylis-agent what the default agent can run with. The first time can take a while. */
     private async void refresh_models () {
         if (model_dropdown == null) return;
         var asked = ++models_asked;
@@ -246,7 +246,7 @@ public class AI.AgentsSection : Gtk.Box {
         return new Gtk.ListBoxRow () { child = box, activatable = false };
     }
 
-    /** Puts the Oculus skills in place for this account, or takes them away, after a setting that decides it changed. */
+    /** Puts the Orbylis skills in place for this account, or takes them away, after a setting that decides it changed. */
     public static void sync_skills () {
         try {
             new Subprocess.newv ({ program (), "--sync-skills" }, SubprocessFlags.STDERR_SILENCE);
@@ -255,7 +255,7 @@ public class AI.AgentsSection : Gtk.Box {
         }
     }
 
-    /** Asks oculus-agent which agents there are and where each stands, then shows them. */
+    /** Asks orbylis-agent which agents there are and where each stands, then shows them. */
     private async void refresh () {
         try {
             var launcher = new SubprocessLauncher (SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
@@ -336,8 +336,8 @@ public class AI.AgentsSection : Gtk.Box {
         header.append (title);
         header.append (detail);
         var box = new Gtk.Box (HORIZONTAL, 12);
-        // The icon theme has oculus-agent-<id> for each agent in the catalog; an agent added later without one shows a generic icon
-        box.append (new Gtk.Image.from_icon_name ("oculus-agent-" + entry.id) { pixel_size = 32, valign = CENTER });
+        // The icon theme has orbylis-agent-<id> for each agent in the catalog; an agent added later without one shows a generic icon
+        box.append (new Gtk.Image.from_icon_name ("orbylis-agent-" + entry.id) { pixel_size = 32, valign = CENTER });
         box.append (header);
 
         // Both open a terminal: an install can take a while, and signing in asks the person things only they can answer
@@ -357,7 +357,7 @@ public class AI.AgentsSection : Gtk.Box {
 
     private void open_terminal (AI.Agent entry, string action) {
         try {
-            var terminal = Environment.get_variable ("OCULUS_AGENT_TERMINAL") ?? "com.oculusdesktop.terminal";
+            var terminal = Environment.get_variable ("ORBYLIS_AGENT_TERMINAL") ?? "org.orbylis.terminal";
             new Subprocess.newv (AI.AgentList.terminal_argv (terminal, program (), action, entry.id), SubprocessFlags.NONE);
         } catch (Error e) {
             warning ("Could not open a terminal: %s", e.message);

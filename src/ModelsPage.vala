@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
  * Local AI models: what this PC can run, the models installed, and the ones that can be installed. Everything is
- * done by the model service (oculus-modelsd); nothing here talks to the network.
+ * done by the model service (orbylis-modelsd); nothing here talks to the network.
  */
 public class AI.ModelsPage : Switchboard.SettingsPage {
     private ModelsClient client = new ModelsClient ();
@@ -20,7 +20,7 @@ public class AI.ModelsPage : Switchboard.SettingsPage {
     public ModelsPage () {
         Object (
             title: _("Models"),
-            icon: new ThemedIcon ("com.oculusdesktop.settings.ai.models"),
+            icon: new ThemedIcon ("org.orbylis.settings.ai.models"),
             description: _("Models run on this computer. What you ask them stays here unless you choose a model that runs elsewhere.")
         );
     }

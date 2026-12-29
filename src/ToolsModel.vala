@@ -1,12 +1,12 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
  * What the Tools page knows, with no toolkit in it so it can be tested: the tools each app declared (read from
- * $XDG_DATA_HOME/oculus-marble/tools/<app id>.json, written by Marble's tool registry) and the person's choices
- * (com.oculusdesktop.ai, "tool-permissions", an a{ss} of "<app id>|<permission>" to "allow", "ask" or "never").
+ * $XDG_DATA_HOME/orbylis-marble/tools/<app id>.json, written by Marble's tool registry) and the person's choices
+ * (org.orbylis.ai, "tool-permissions", an a{ss} of "<app id>|<permission>" to "allow", "ask" or "never").
  * The key and the defaults are the ones Marble.ToolSettings uses: a permission nobody chose runs for tools that read or
  * draft and asks for tools that change something.
  */

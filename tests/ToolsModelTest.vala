@@ -1,4 +1,4 @@
-const string GOOD = """{"app":"com.oculusdesktop.mail","name":"Mail","tools":[
+const string GOOD = """{"app":"org.orbylis.mail","name":"Mail","tools":[
  {"name":"mail.read_message","description":"Read a message","tier":"read","permissions":["mail.read"]},
  {"name":"mail.draft_reply","description":"Draft a reply","tier":"draft","permissions":["mail.read","mail.write"],"watched":["to"]},
  {"name":"calendar.add_event","description":"Add an event","tier":"act","permissions":["calendar.write"],"undoable":true},
@@ -22,15 +22,15 @@ void folder_up () {
     } catch (Error e) {
         error (e.message);
     }
-    put ("com.oculusdesktop.mail.json", GOOD);
+    put ("org.orbylis.mail.json", GOOD);
     put ("broken.json", "{ not json");
     put ("noapp.json", "{\"tools\":[]}");
     put ("notes.txt", "x");
-    put ("aaa.json", "{\"app\":\"com.oculusdesktop.aaa\",\"name\":\"Aaa\",\"tools\":[]}");
+    put ("aaa.json", "{\"app\":\"org.orbylis.aaa\",\"name\":\"Aaa\",\"tools\":[]}");
 }
 
 void folder_down () {
-    foreach (unowned var name in new string[] { "com.oculusdesktop.mail.json", "broken.json", "noapp.json", "notes.txt",
+    foreach (unowned var name in new string[] { "org.orbylis.mail.json", "broken.json", "noapp.json", "notes.txt",
                                                 "aaa.json" }) {
         FileUtils.remove (Path.build_filename (dir, name));
     }

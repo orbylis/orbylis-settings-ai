@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 public class AI.Plug : Switchboard.Plug {
@@ -13,7 +13,7 @@ public class AI.Plug : Switchboard.Plug {
         var settings = new Gee.TreeMap<string, string?> (null, null);
         settings.set ("system/ai", null);
         Object (category: Category.SYSTEM,
-                code_name: "com.oculusdesktop.settings.ai",
+                code_name: "org.orbylis.settings.ai",
                 display_name: _("AI"),
                 description: _("Choose and manage the AI models that run on this computer"),
                 icon: "preferences-desktop-ai",

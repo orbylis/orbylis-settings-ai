@@ -13,7 +13,7 @@ agent_list_test = executable(
 )
 test('agent-list', agent_list_test)
 
-# The whole page against a fake model service, on D-Bus and on its socket, and a fake oculus-agent
+# The whole page against a fake model service, on D-Bus and on its socket, and a fake orbylis-agent
 test_schemas = custom_target(
     'gschemas.compiled',
     output: 'gschemas.compiled',

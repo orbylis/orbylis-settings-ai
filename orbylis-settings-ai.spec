@@ -1,9 +1,9 @@
-Name:           oculus-settings-ai
+Name:           orbylis-settings-ai
 Version:        27.0
 Release:        %autorelease -b 17
-Summary:        Oculus Desktop Settings, AI
+Summary:        Orbylis Desktop Settings, AI
 License:        GPL-2.0-or-later
-URL:            https://github.com/oculus-desktop/oculus-settings-ai
+URL:            https://github.com/orbylis/orbylis-settings-ai
 # This spec lives in the source repository; the archive is "git archive" of the released commit
 Source0:        %{name}-%{version}.tar.gz
 
@@ -23,7 +23,7 @@ BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(switchboard-3)
-Requires:       oculus-models
+Requires:       orbylis-models
 
 %description
 The Settings page for AI: the switch for every AI feature, the models on this
@@ -44,8 +44,8 @@ computer and the ones that can be installed, and the coding agents.
 
 %files
 %license COPYING
-%{_libdir}/switchboard-3/system/libcom.oculusdesktop.settings.ai.so
-%{_datadir}/icons/hicolor/*/apps/com.oculusdesktop.settings.ai.*.svg
+%{_libdir}/switchboard-3/system/libcom.orbylis.settings.ai.so
+%{_datadir}/icons/hicolor/*/apps/org.orbylis.settings.ai.*.svg
 
 %changelog
 %autochangelog

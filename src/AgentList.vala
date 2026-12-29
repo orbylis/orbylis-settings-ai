@@ -1,9 +1,9 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-/** One agent as oculus-agent lists it. */
+/** One agent as orbylis-agent lists it. */
 public class AI.Agent : Object {
     public string id { get; construct; }
     public string name { get; construct; }
@@ -20,7 +20,7 @@ public class AI.Agent : Object {
     }
 }
 
-/** One model that can be chosen for an agent, as oculus-agent --models lists it. */
+/** One model that can be chosen for an agent, as orbylis-agent --models lists it. */
 public class AI.ModelOption : Object {
     public string id { get; construct; }
     public string label { get; construct; }
@@ -60,7 +60,7 @@ namespace AI.AgentList {
     }
 
     /**
-     * The choices in `oculus-agent --models --json`, the agent's own first, and which one is chosen. Each option's group
+     * The choices in `orbylis-agent --models --json`, the agent's own first, and which one is chosen. Each option's group
      * is "", "cloud", "older" or "local". null when the output is not that.
      */
     public ModelOption[]? models (string output, out string chosen) {

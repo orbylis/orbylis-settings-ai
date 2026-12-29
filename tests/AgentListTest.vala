@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 AI.Agent[] sample () {
@@ -44,11 +44,11 @@ void test_default_none_installed () {
 
 void test_terminal_argv () {
     foreach (var action in new string[] { "--install", "--login" }) {
-        var argv = AI.AgentList.terminal_argv ("term", "oculus-agent", action, "agy");
+        var argv = AI.AgentList.terminal_argv ("term", "orbylis-agent", action, "agy");
         assert_cmpint (argv.length, CompareOperator.EQ, 3);
         assert_cmpstr (argv[0], CompareOperator.EQ, "term");
         assert_cmpstr (argv[1], CompareOperator.EQ, "-e");
-        assert_cmpstr (argv[2], CompareOperator.EQ, "oculus-agent %s --agent agy".printf (action));
+        assert_cmpstr (argv[2], CompareOperator.EQ, "orbylis-agent %s --agent agy".printf (action));
     }
 }
 
@@ -80,7 +80,7 @@ void test_models () {
     assert_cmpstr (found[3].label, CompareOperator.EQ, "gone (not available)");
     assert_cmpstr (AI.AgentList.group_title (found[0].group), CompareOperator.EQ, "");
     assert_cmpstr (AI.AgentList.group_title (found[3].group), CompareOperator.EQ, "On This Computer");
-    // An oculus-agent that does not know --models says something else
+    // An orbylis-agent that does not know --models says something else
     assert_null (AI.AgentList.models ("Unknown option --models", out chosen));
 }
 

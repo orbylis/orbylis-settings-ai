@@ -1,10 +1,10 @@
 <!-- Just the keys the page uses, so that the test does not depend on what is installed -->
 <schemalist>
-  <schema id="com.oculusdesktop.ai" path="/com/oculusdesktop/ai/">
+  <schema id="org.orbylis.ai" path="/org/orbylis/ai/">
     <key name="enabled" type="b"><default>true</default></key>
     <key name="tool-permissions" type="a{ss}"><default>{}</default></key>
   </schema>
-  <schema id="com.oculusdesktop.agent" path="/com/oculusdesktop/agent/">
+  <schema id="org.orbylis.agent" path="/org/orbylis/agent/">
     <key name="default-agent" type="s"><default>'codex'</default></key>
     <key name="snapshot-before-auto" type="b"><default>true</default></key>
     <key name="use-local-models" type="b"><default>false</default></key>
@@ -13,7 +13,7 @@
     <key name="system-skills" type="b"><default>true</default></key>
     <key name="task-apps" type="as"><default>[]</default></key>
   </schema>
-  <schema id="io.elementary.settings" path="/io/elementary/settings/">
+  <schema id="org.orbylis.settings" path="/org/orbylis/settings/">
     <key name="sidebar-position" type="i"><default>200</default></key>
   </schema>
 </schemalist>

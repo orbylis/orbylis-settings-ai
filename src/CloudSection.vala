@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
@@ -32,8 +32,8 @@ public class AI.CloudSection : Gtk.Box {
     }
 
     public static string socket_path () {
-        return Environment.get_variable ("OCULUS_MODELS_SOCKET")
-            ?? Path.build_filename (Environment.get_user_runtime_dir (), "oculus-models", "api.sock");
+        return Environment.get_variable ("ORBYLIS_MODELS_SOCKET")
+            ?? Path.build_filename (Environment.get_user_runtime_dir (), "orbylis-models", "api.sock");
     }
 
     // One request to the model service on its Unix socket (private to the user, answers at once). Returns the status, or 0.
@@ -85,7 +85,7 @@ public class AI.CloudSection : Gtk.Box {
 
     public void reload () {
         string reply;
-        if (request ("/oculus/v1/prefs", null, out reply) != 200) {
+        if (request ("/orbylis/v1/prefs", null, out reply) != 200) {
             // An older service, or none: there is nothing to show
             visible = false;
             return;
@@ -136,7 +136,7 @@ public class AI.CloudSection : Gtk.Box {
         policy.notify["selected"].connect (() => {
             if (loading) return;
             string reply;
-            request ("/oculus/v1/prefs?app=" + Uri.escape_string (id, null, false),
+            request ("/orbylis/v1/prefs?app=" + Uri.escape_string (id, null, false),
                      "{\"policy\":\"%s\"}".printf (policy.selected == 1 ? "never" : "ask"), out reply);
         });
 
@@ -149,7 +149,7 @@ public class AI.CloudSection : Gtk.Box {
             };
             forget.clicked.connect (() => {
                 string reply;
-                request ("/oculus/v1/prefs?app=" + Uri.escape_string (id, null, false), "{\"consent_clear\":true}", out reply);
+                request ("/orbylis/v1/prefs?app=" + Uri.escape_string (id, null, false), "{\"consent_clear\":true}", out reply);
                 reload ();
             });
             row.append (forget);

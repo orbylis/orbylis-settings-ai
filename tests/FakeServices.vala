@@ -1,4 +1,4 @@
-/* Stand-ins for oculus-modelsd (on the bus and on its socket) and the desktop portal */
+/* Stand-ins for orbylis-modelsd (on the bus and on its socket) and the desktop portal */
 
 public class Calls {
     private static Mutex mutex;
@@ -38,7 +38,7 @@ public class Calls {
     }
 }
 
-[DBus (name = "com.oculusdesktop.Models1")]
+[DBus (name = "org.orbylis.Models1")]
 public class FakeModels : Object {
     public static string hardware = "{\"gpus\":[],\"ram_bytes\":0,\"npu\":false,\"power\":\"ac\"}";
     public static string catalog = "{\"models\":[]}";
@@ -114,7 +114,7 @@ private DBusConnection service_bus;
 /* A signal from the model service */
 void announce (string signal_name, Variant parameters) {
     try {
-        service_bus.emit_signal (null, "/com/oculusdesktop/Models1", "com.oculusdesktop.Models1", signal_name,
+        service_bus.emit_signal (null, "/org/orbylis/Models1", "org.orbylis.Models1", signal_name,
                                  parameters);
     } catch (Error e) {
         error (e.message);
@@ -130,9 +130,9 @@ void start_fake_services () {
             service_bus = new DBusConnection.for_address_sync (
                 Environment.get_variable ("DBUS_SESSION_BUS_ADDRESS"),
                 DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION);
-            service_bus.register_object ("/com/oculusdesktop/Models1", new FakeModels ());
+            service_bus.register_object ("/org/orbylis/Models1", new FakeModels ());
             service_bus.register_object ("/org/freedesktop/portal/desktop", new FakePortal ());
-            foreach (unowned string name in new string[] { "com.oculusdesktop.Models1", "org.freedesktop.portal.Desktop" }) {
+            foreach (unowned string name in new string[] { "org.orbylis.Models1", "org.freedesktop.portal.Desktop" }) {
                 service_bus.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
                                        "RequestName", new Variant ("(su)", name, 0), null, DBusCallFlags.NONE, -1);
             }

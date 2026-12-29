@@ -1,12 +1,12 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
  * What apps may do when you ask them to use AI: one group per app, with the tools it offers and, for each thing those
  * tools may touch, whether it is allowed, asked about each time, or never. The choices are kept in
- * com.oculusdesktop.ai "tool-permissions". Nothing is shown for an app until it has used AI once and listed its tools.
+ * org.orbylis.ai "tool-permissions". Nothing is shown for an app until it has used AI once and listed its tools.
  */
 public class AI.ToolsSection : Gtk.Box {
     private GLib.Settings? settings = null;
@@ -15,10 +15,10 @@ public class AI.ToolsSection : Gtk.Box {
     private Granite.Placeholder empty;
     private const string[] VALUES = { "", "allow", "ask", "never" };
 
-    // The folder apps write their declarations to; OCULUS_TOOLS_DIR is for tests and screenshots
+    // The folder apps write their declarations to; ORBYLIS_TOOLS_DIR is for tests and screenshots
     public static string default_dir () {
-        return Environment.get_variable ("OCULUS_TOOLS_DIR") ??
-               Path.build_filename (Environment.get_user_data_dir (), "oculus-marble", "tools");
+        return Environment.get_variable ("ORBYLIS_TOOLS_DIR") ??
+               Path.build_filename (Environment.get_user_data_dir (), "orbylis-marble", "tools");
     }
 
     public static string description () {
@@ -31,9 +31,9 @@ public class AI.ToolsSection : Gtk.Box {
 
         var source = SettingsSchemaSource.get_default ();
         if (source != null) {
-            var schema = source.lookup ("com.oculusdesktop.ai", true);
+            var schema = source.lookup ("org.orbylis.ai", true);
             if (schema != null && schema.has_key ("tool-permissions")) {
-                settings = new GLib.Settings ("com.oculusdesktop.ai");
+                settings = new GLib.Settings ("org.orbylis.ai");
             }
         }
 

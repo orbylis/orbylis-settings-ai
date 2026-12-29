@@ -51,10 +51,10 @@ int main (string[] args) {
     var loop = new MainLoop ();
     // PAGE_SHOT_TOOLS shows only the Tools page; these choices stand in for ones the person made
     if (Environment.get_variable ("PAGE_SHOT_TOOLS") != null) {
-        var ai = new GLib.Settings ("com.oculusdesktop.ai");
+        var ai = new GLib.Settings ("org.orbylis.ai");
         var map = ai.get_value ("tool-permissions");
-        map = AI.Tools.set_choice (map, "com.oculusdesktop.mail", "calendar.write", "allow");
-        map = AI.Tools.set_choice (map, "com.oculusdesktop.web", "page.read", "never");
+        map = AI.Tools.set_choice (map, "org.orbylis.mail", "calendar.write", "allow");
+        map = AI.Tools.set_choice (map, "org.orbylis.web", "page.read", "never");
         ai.set_value ("tool-permissions", map);
     }
 

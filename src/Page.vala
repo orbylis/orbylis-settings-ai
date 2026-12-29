@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
@@ -21,8 +21,8 @@ public class AI.Page : Gtk.Box {
 
         // One switch for every AI feature, per user. Without the schema (not installed) there is no switch and AI counts as on.
         var source = SettingsSchemaSource.get_default ();
-        if (source != null && source.lookup ("com.oculusdesktop.ai", true) != null) {
-            ai_settings = new GLib.Settings ("com.oculusdesktop.ai");
+        if (source != null && source.lookup ("org.orbylis.ai", true) != null) {
+            ai_settings = new GLib.Settings ("org.orbylis.ai");
             ai_settings.changed["enabled"].connect (sync_enabled);
             // With AI off the agents' skills are taken away, and put back when it is turned on
             if (AgentsSection.available ()) ai_settings.changed["enabled"].connect (() => AgentsSection.sync_skills ());
@@ -48,9 +48,9 @@ public class AI.Page : Gtk.Box {
         };
 
         // Remember the sidebar width the same way the other settings do
-        var sss = SettingsSchemaSource.get_default ().lookup ("io.elementary.settings", true);
+        var sss = SettingsSchemaSource.get_default ().lookup ("org.orbylis.settings", true);
         if (sss != null && sss.has_key ("sidebar-position")) {
-            var settings = new Settings ("io.elementary.settings");
+            var settings = new Settings ("org.orbylis.settings");
             settings.bind ("sidebar-position", paned, "position", DEFAULT);
         }
 
@@ -149,7 +149,7 @@ public class AI.ProvidersPage : Switchboard.SettingsPage {
     public ProvidersPage () {
         Object (
             title: _("Cloud Providers"),
-            icon: new ThemedIcon ("com.oculusdesktop.settings.ai.providers"),
+            icon: new ThemedIcon ("org.orbylis.settings.ai.providers"),
             activatable: true,
             description: ProvidersSection.description ()
         );
@@ -177,7 +177,7 @@ public class AI.ToolsPage : Switchboard.SettingsPage {
     public ToolsPage () {
         Object (
             title: _("Tools"),
-            icon: new ThemedIcon ("com.oculusdesktop.settings.ai.tools"),
+            icon: new ThemedIcon ("org.orbylis.settings.ai.tools"),
             description: ToolsSection.description ()
         );
     }

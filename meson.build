@@ -1,5 +1,5 @@
 project(
-    'com.oculusdesktop.settings.ai',
+    'org.orbylis.settings.ai',
     'vala', 'c',
     version: '27.0'
 )
