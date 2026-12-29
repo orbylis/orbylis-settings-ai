@@ -44,7 +44,7 @@ computer and the ones that can be installed, and the coding agents.
 
 %files
 %license COPYING
-%{_libdir}/switchboard-3/system/libcom.orbylis.settings.ai.so
+%{_libdir}/switchboard-3/system/liborg.orbylis.settings.ai.so
 %{_datadir}/icons/hicolor/*/apps/org.orbylis.settings.ai.*.svg
 
 %changelog
