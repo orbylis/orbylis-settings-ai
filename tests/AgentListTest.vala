@@ -66,6 +66,24 @@ void test_without () {
     assert_cmpuint (AI.AgentList.without ({ "a.b" }, "a.b").length, CompareOperator.EQ, 0);
 }
 
+void test_models () {
+    string chosen;
+    var found = AI.AgentList.models ("""{"agent":"claude","choice":"cloud:opus","models":[
+        {"id":"cloud:opus","name":"Opus 9","group":"cloud","follows":true,"missing":false},
+        {"id":"cloud:old","name":"Opus 8","group":"older","follows":false,"missing":false},
+        {"id":"local:gone","name":"gone","group":"local","follows":false,"missing":true}]}""", out chosen);
+    assert_cmpstr (chosen, CompareOperator.EQ, "cloud:opus");
+    assert_cmpint (found.length, CompareOperator.EQ, 4);
+    assert_cmpstr (found[0].id, CompareOperator.EQ, "");
+    assert_cmpstr (found[1].label, CompareOperator.EQ, "Opus 9 (newest)");
+    assert_cmpstr (found[2].label, CompareOperator.EQ, "Opus 8");
+    assert_cmpstr (found[3].label, CompareOperator.EQ, "gone (not available)");
+    assert_cmpstr (AI.AgentList.group_title (found[0].group), CompareOperator.EQ, "");
+    assert_cmpstr (AI.AgentList.group_title (found[3].group), CompareOperator.EQ, "On This Computer");
+    // An oculus-agent that does not know --models says something else
+    assert_null (AI.AgentList.models ("Unknown option --models", out chosen));
+}
+
 int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/agents/installed-only", test_installed_only);
@@ -75,5 +93,6 @@ int main (string[] args) {
     Test.add_func ("/agents/terminal-argv", test_terminal_argv);
     Test.add_func ("/agents/watch", test_watch);
     Test.add_func ("/agents/without", test_without);
+    Test.add_func ("/agents/models", test_models);
     return Test.run ();
 }

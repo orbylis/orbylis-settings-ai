@@ -1,4 +1,4 @@
-/* usage: page-test general|agent-defaults|task-apps|models|providers|tools */
+/* usage: page-test general|agent-defaults|agent-model|task-apps|models|providers|tools */
 
 [CCode (cname = "g_assert_cmpint", cheader_filename = "glib.h")]
 extern void assert_cmpint64 (int64 n1, CompareOperator cmp, int64 n2);
@@ -128,7 +128,11 @@ const string AGENTS = """[
 void stand_in_agent () {
     write_file ("agents.json", AGENTS);
     write_file ("agent", """#!/bin/sh
-if [ "$1" = --list ]; then cat "$HOME/agents.json"; else echo "$*" >> "$HOME/agent.log"; fi
+case "$1" in
+    --list) cat "$HOME/agents.json" ;;
+    --models) cat "$HOME/models-$4.json" 2>/dev/null ;;
+    *) echo "$*" >> "$HOME/agent.log" ;;
+esac
 """, 0700);
     // Installing in the terminal leaves the agent installed
     write_file ("terminal", """#!/bin/sh
@@ -176,6 +180,35 @@ void test_agent_defaults () {
     assert_cmpstr (dropdown_names (dropdown), CompareOperator.EQ, "No agents installed");
     assert_false (dropdown.sensitive);
     assert_cmpstr (agent_settings.get_string ("default-agent"), CompareOperator.EQ, "codex");
+}
+
+/* The model row follows the default agent, and saves a choice for that agent only */
+void test_agent_model () {
+    var agent_settings = new Settings ("com.oculusdesktop.agent");
+    write_file ("models-codex.json", """{"choice":"local:small","models":[
+        {"id":"cloud:big","name":"Big","group":"cloud","follows":false,"missing":false},
+        {"id":"local:small","name":"Small","group":"local","follows":false,"missing":false}]}""");
+    write_file ("models-other.json", """{"choice":"","models":[]}""");
+    var map = new VariantBuilder (new VariantType ("a{ss}"));
+    map.add ("{ss}", "claude", "cloud:opus");
+    agent_settings.set_value ("models", map.end ());
+
+    var section = new AI.AgentsSection ();
+    show (section);
+    var dropdown = (Gtk.DropDown) find_all (section, typeof (Gtk.DropDown))[1];
+    wait_until (() => dropdown.sensitive);
+    assert_cmpuint (dropdown.model.get_n_items (), CompareOperator.EQ, 3);
+    assert_cmpuint (dropdown.selected, CompareOperator.EQ, 2);
+    // Showing what is saved writes nothing
+    assert_cmpuint ((uint) agent_settings.get_value ("models").n_children (), CompareOperator.EQ, 1);
+
+    dropdown.selected = 1;
+    var saved = agent_settings.get_value ("models");
+    assert_cmpstr (saved.lookup_value ("codex", VariantType.STRING).get_string (), CompareOperator.EQ, "cloud:big");
+    assert_cmpstr (saved.lookup_value ("claude", VariantType.STRING).get_string (), CompareOperator.EQ, "cloud:opus");
+
+    agent_settings.set_string ("default-agent", "other");
+    wait_until (() => dropdown.sensitive && dropdown.model.get_n_items () == 1);
 }
 
 /* Apps allowed with "Always Allow" are listed only when there are some, and each can be removed */
@@ -237,12 +270,11 @@ void test_general () {
         }
     }
 
-    assert_cmpint (switches.size, CompareOperator.EQ, 3);
+    // The model drop-down took the place of the switch for this computer's models
+    assert_cmpint (switches.size, CompareOperator.EQ, 2);
     switches[0].active = false;
     assert_false (agent_settings.get_boolean ("snapshot-before-auto"));
-    switches[1].active = true;
-    assert_true (agent_settings.get_boolean ("use-local-models"));
-    switches[2].active = false;
+    switches[1].active = false;
     assert_false (agent_settings.get_boolean ("system-skills"));
     wait_until (() => "--sync-skills" in read_file ("agent.log"));
 
@@ -591,6 +623,7 @@ int main (string[] args) {
     switch (area) {
         case "general": suite.add (new TestCase ("general", page_up, test_general, page_down)); break;
         case "task-apps": suite.add (new TestCase ("task-apps", page_up, test_task_apps, page_down)); break;
+        case "agent-model": suite.add (new TestCase ("agent-model", page_up, test_agent_model, page_down)); break;
         case "agent-defaults": suite.add (new TestCase ("agent-defaults", page_up, test_agent_defaults, page_down)); break;
         case "models": suite.add (new TestCase ("models", page_up, test_models, page_down)); break;
         case "providers": suite.add (new TestCase ("providers", page_up, test_providers, page_down)); break;

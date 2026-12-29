@@ -14,6 +14,7 @@
 public class AI.AgentsSection : Gtk.Box {
     private const string SCHEMA = "com.oculusdesktop.agent";
     private const string TASK_APPS = "task-apps";
+    private const string MODELS = "models";
 
     public static bool available () {
         var source = SettingsSchemaSource.get_default ();
@@ -27,6 +28,11 @@ public class AI.AgentsSection : Gtk.Box {
     // The ones in the dropdown
     private AI.Agent[] installed = {};
     private bool updating = false;
+    // The model row; null with an oculus-agent that cannot list models
+    private Gtk.DropDown? model_dropdown = null;
+    private AI.ModelOption[] models = {};
+    // Which look at the models is the newest, so that a slow one for another agent is dropped
+    private uint models_asked = 0;
     // Looked at again for a while after a terminal was opened for an agent, until its state changes
     private uint watch_id = 0;
 
@@ -56,6 +62,24 @@ public class AI.AgentsSection : Gtk.Box {
             agent_dropdown
         ));
 
+        var has_models = settings.settings_schema.has_key (MODELS);
+        if (has_models) {
+            model_dropdown = new Gtk.DropDown (null, new Gtk.PropertyExpression (typeof (AI.ModelOption), null, "label")) {
+                halign = END,
+                valign = CENTER,
+                hexpand = true,
+                sensitive = false
+            };
+            model_dropdown.header_factory = model_headers ();
+            model_dropdown.notify["selected"].connect (choose_model);
+            append (row (
+                _("Model"),
+                _("What the default agent runs with. A model marked newest moves on to later versions by itself."),
+                model_dropdown
+            ));
+            settings.changed["default-agent"].connect (() => refresh_models.begin ());
+        }
+
         agent_rows = AI.Page.card_list ();
         agent_rows.visible = false;
         append (agent_rows);
@@ -72,17 +96,20 @@ public class AI.AgentsSection : Gtk.Box {
             snapshot_switch
         ));
 
-        var local_switch = new Gtk.Switch () {
-            halign = END,
-            valign = CENTER,
-            hexpand = true
-        };
-        settings.bind ("use-local-models", local_switch, "active", DEFAULT);
-        append (row (
-            _("Use the models on this computer"),
-            _("Agents that can are set up to use them while they run, and nothing of their own is changed. The others keep using their own models."),
-            local_switch
-        ));
+        // An oculus-agent that cannot list models has only this switch
+        if (!has_models) {
+            var local_switch = new Gtk.Switch () {
+                halign = END,
+                valign = CENTER,
+                hexpand = true
+            };
+            settings.bind ("use-local-models", local_switch, "active", DEFAULT);
+            append (row (
+                _("Use the models on this computer"),
+                _("Agents that can are set up to use them while they run, and nothing of their own is changed. The others keep using their own models."),
+                local_switch
+            ));
+        }
 
         // An oculus-agent from before the skills has no such key
         if (settings.settings_schema.has_key ("system-skills")) {
@@ -113,7 +140,86 @@ public class AI.AgentsSection : Gtk.Box {
         }
 
         // Each time the page is shown: something may have been installed since
-        map.connect (() => refresh.begin ());
+        map.connect (() => {
+            refresh.begin ();
+            refresh_models.begin ();
+        });
+    }
+
+    private static Gtk.ListItemFactory model_headers () {
+        var factory = new Gtk.SignalListItemFactory ();
+        factory.setup.connect ((item) => {
+            var label = new Gtk.Label (null) { halign = START, xalign = 0 };
+            label.add_css_class (Granite.STYLE_CLASS_SMALL_LABEL);
+            label.add_css_class (Granite.STYLE_CLASS_DIM_LABEL);
+            ((Gtk.ListHeader) item).child = label;
+        });
+        factory.bind.connect ((item) => {
+            var header = (Gtk.ListHeader) item;
+            var label = (Gtk.Label) header.child;
+            label.label = AI.AgentList.group_title (((AI.ModelOption) header.item).group);
+            label.visible = label.label != "";
+        });
+        return factory;
+    }
+
+    /** Asks oculus-agent what the default agent can run with. The first time can take a while. */
+    private async void refresh_models () {
+        if (model_dropdown == null) return;
+        var asked = ++models_asked;
+        var agent = settings.get_string ("default-agent");
+        model_dropdown.sensitive = false;
+        string? output = null;
+        try {
+            var launcher = new SubprocessLauncher (SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
+            var child = launcher.spawnv ({ program (), "--models", "--json", "--agent", agent });
+            yield child.communicate_utf8_async (null, null, out output, null);
+        } catch (Error e) {
+            warning ("Could not list the agent's models: %s", e.message);
+        }
+
+        if (asked != models_asked || output == null) return;
+        string chosen;
+        var found = AI.AgentList.models (output, out chosen);
+        if (found == null) return;
+        show_models (found, chosen);
+    }
+
+    private void show_models (AI.ModelOption[] found, string chosen) {
+        updating = true;
+        models = found;
+        var groups = new GLib.ListStore (typeof (GLib.ListStore));
+        GLib.ListStore? group = null;
+        uint selected = 0;
+        for (var i = 0; i < found.length; i++) {
+            if (group == null || found[i].group != found[i - 1].group) {
+                group = new GLib.ListStore (typeof (AI.ModelOption));
+                groups.append (group);
+            }
+
+            group.append (found[i]);
+            if (found[i].id == chosen) selected = i;
+        }
+
+        // A flattened list of lists, so the drop-down can head each group
+        model_dropdown.model = new Gtk.FlattenListModel (groups);
+        model_dropdown.selected = selected;
+        model_dropdown.sensitive = true;
+        updating = false;
+    }
+
+    private void choose_model () {
+        if (updating || model_dropdown.selected >= models.length) return;
+        var agent = settings.get_string ("default-agent");
+        var saved = new VariantBuilder (new VariantType ("a{ss}"));
+        var iter = settings.get_value (MODELS).iterator ();
+        string id, model;
+        while (iter.next ("{ss}", out id, out model)) {
+            if (id != agent) saved.add ("{ss}", id, model);
+        }
+
+        saved.add ("{ss}", agent, models[model_dropdown.selected].id);
+        settings.set_value (MODELS, saved.end ());
     }
 
     /** The apps chosen with "Always Allow", each with a way to take that back. Left out when there are none. */

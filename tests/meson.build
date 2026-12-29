@@ -9,7 +9,7 @@ test('tools-model', tools_test)
 agent_list_test = executable(
     'agent-list-test',
     files('AgentListTest.vala', meson.project_source_root() / 'src' / 'AgentList.vala'),
-    dependencies: [dependency('glib-2.0'), dependency('gobject-2.0')],
+    dependencies: [dependency('glib-2.0'), dependency('gobject-2.0'), dependency('json-glib-1.0')],
 )
 test('agent-list', agent_list_test)
 
@@ -32,7 +32,7 @@ page_test = executable(
     install: false,
 )
 
-foreach area : ['general', 'agent-defaults', 'task-apps', 'models', 'providers', 'tools']
+foreach area : ['general', 'agent-defaults', 'agent-model', 'task-apps', 'models', 'providers', 'tools']
     test(area, page_test,
         args: [area],
         depends: test_schemas,

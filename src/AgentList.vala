@@ -20,6 +20,17 @@ public class AI.Agent : Object {
     }
 }
 
+/** One model that can be chosen for an agent, as oculus-agent --models lists it. */
+public class AI.ModelOption : Object {
+    public string id { get; construct; }
+    public string label { get; construct; }
+    public string group { get; construct; }
+
+    public ModelOption (string id, string label, string group) {
+        Object (id: id, label: label, group: group);
+    }
+}
+
 /** What AI.AgentsSection decides about the agents, kept apart from the widgets. */
 namespace AI.AgentList {
     /** The agents that can be the default one, in the order listed. */
@@ -46,6 +57,49 @@ namespace AI.AgentList {
         }
 
         return installed.length > 0 ? 0 : -1;
+    }
+
+    /**
+     * The choices in `oculus-agent --models --json`, the agent's own first, and which one is chosen. Each option's group
+     * is "", "cloud", "older" or "local". null when the output is not that.
+     */
+    public ModelOption[]? models (string output, out string chosen) {
+        chosen = "";
+        try {
+            var parser = new Json.Parser ();
+            parser.load_from_data (output);
+            var root = parser.get_root ();
+            if (root == null || root.get_node_type () != Json.NodeType.OBJECT || !root.get_object ().has_member ("models")) {
+                return null;
+            }
+
+            chosen = root.get_object ().get_string_member ("choice");
+            ModelOption[] found = { new ModelOption ("", _("Agent’s own choice"), "") };
+            root.get_object ().get_array_member ("models").foreach_element ((array, i, node) => {
+                var model = node.get_object ();
+                var name = model.get_string_member ("name");
+                if (model.get_boolean_member ("missing")) {
+                    name = name == "" ? _("A model that is not installed") : _("%s (not available)").printf (name);
+                } else if (model.get_boolean_member ("follows")) {
+                    name = _("%s (newest)").printf (name);
+                }
+
+                found += new ModelOption (model.get_string_member ("id"), name, model.get_string_member ("group"));
+            });
+            return found;
+        } catch (Error e) {
+            return null;
+        }
+    }
+
+    /** The heading over a group of models, "" for the one that needs none. */
+    public string group_title (string group) {
+        switch (group) {
+            case "cloud": return _("Online");
+            case "older": return _("Earlier Versions");
+            case "local": return _("On This Computer");
+            default: return "";
+        }
     }
 
     /** The app IDs with one taken out. */

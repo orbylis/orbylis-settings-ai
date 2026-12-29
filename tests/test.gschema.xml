@@ -8,6 +8,8 @@
     <key name="default-agent" type="s"><default>'codex'</default></key>
     <key name="snapshot-before-auto" type="b"><default>true</default></key>
     <key name="use-local-models" type="b"><default>false</default></key>
+    <key name="local-model" type="s"><default>''</default></key>
+    <key name="models" type="a{ss}"><default>{}</default></key>
     <key name="system-skills" type="b"><default>true</default></key>
     <key name="task-apps" type="as"><default>[]</default></key>
   </schema>
