@@ -150,8 +150,8 @@ public class AI.AgentsSection : Gtk.Box {
         var factory = new Gtk.SignalListItemFactory ();
         factory.setup.connect ((item) => {
             var label = new Gtk.Label (null) { halign = START, xalign = 0 };
-            label.add_css_class (Granite.STYLE_CLASS_SMALL_LABEL);
-            label.add_css_class (Granite.STYLE_CLASS_DIM_LABEL);
+            label.add_css_class ("small-label");
+            label.add_css_class ("dim-label");
             ((Gtk.ListHeader) item).child = label;
         });
         factory.bind.connect ((item) => {
