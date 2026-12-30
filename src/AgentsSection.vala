@@ -330,8 +330,8 @@ public class AI.AgentsSection : Gtk.Box {
         var detail = new Gtk.Label ("%s · %s".printf (state_text (entry.state), local_text (entry))) {
             halign = START, xalign = 0, wrap = true
         };
-        detail.add_css_class (Granite.STYLE_CLASS_SMALL_LABEL);
-        detail.add_css_class (Granite.STYLE_CLASS_DIM_LABEL);
+        detail.add_css_class ("small-label");
+        detail.add_css_class ("dim-label");
         var header = new Gtk.Box (VERTICAL, 1) { hexpand = true, valign = CENTER };
         header.append (title);
         header.append (detail);
@@ -343,12 +343,12 @@ public class AI.AgentsSection : Gtk.Box {
         // Both open a terminal: an install can take a while, and signing in asks the person things only they can answer
         if (entry.state == "not-installed") {
             var install = new Gtk.Button.with_label (_("Install")) { valign = CENTER };
-            install.add_css_class (Granite.STYLE_CLASS_SUGGESTED_ACTION);
+            install.add_css_class ("suggested-action");
             install.clicked.connect (() => open_terminal (entry, "--install"));
             box.append (install);
         } else if (entry.state == "not-signed-in") {
             var sign_in = new Gtk.Button.with_label (_("Sign In")) { valign = CENTER };
-            sign_in.add_css_class (Granite.STYLE_CLASS_SUGGESTED_ACTION);
+            sign_in.add_css_class ("suggested-action");
             sign_in.clicked.connect (() => open_terminal (entry, "--login"));
             box.append (sign_in);
         }

@@ -41,7 +41,7 @@ int main (string[] args) {
     Gtk.init ();
     Granite.init ();
     // Granite follows the settings daemon, which an off-screen session does not have: PAGE_SHOT_DARK=1 asks for dark
-    if (Environment.get_variable ("PAGE_SHOT_DARK") != null) Gtk.Settings.get_default ().gtk_application_prefer_dark_theme = true;
+    if (Environment.get_variable ("PAGE_SHOT_DARK") != null) Gtk.Settings.get_default ().gtk_interface_color_scheme = Gtk.InterfaceColorScheme.DARK;
     var gs = Gtk.Settings.get_default ();
     // The portal in an off-screen session answers with Adwaita defaults and wins over settings.ini
     if (Environment.get_variable ("PAGE_SHOT_ICON_THEME") != null) {

@@ -64,9 +64,9 @@ public class AI.Page : Gtk.Box {
             overflow = HIDDEN,
             selection_mode = NONE
         };
-        list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        list.add_css_class (Granite.STYLE_CLASS_CARD);
-        list.add_css_class (Granite.STYLE_CLASS_ROUNDED);
+        list.add_css_class ("rich-list");
+        list.add_css_class ("card");
+        list.add_css_class ("rounded");
         return list;
     }
 

@@ -73,7 +73,7 @@ public class AI.ToolsSection : Gtk.Box {
             list.append (row (AI.Tools.plain_name (t.name), detail, tier, out text));
             var internal_id = new Gtk.Label (t.name) { halign = START, xalign = 0, wrap = true, wrap_mode = WORD_CHAR };
             internal_id.add_css_class ("monospace");
-            internal_id.add_css_class (Granite.STYLE_CLASS_SMALL_LABEL);
+            internal_id.add_css_class ("small-label");
             internal_id.add_css_class (Granite.CssClass.DIM);
             text.append (internal_id);
         }

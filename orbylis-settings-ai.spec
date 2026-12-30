@@ -17,12 +17,12 @@ BuildRequires:  libappstream-glib
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
-BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(granite-9)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(gee-0.8)
-BuildRequires:  pkgconfig(switchboard-3)
+BuildRequires:  pkgconfig(orbylissettings)
 Requires:       orbylis-models
 
 %description
@@ -44,7 +44,7 @@ computer and the ones that can be installed, and the coding agents.
 
 %files
 %license COPYING
-%{_libdir}/switchboard-3/system/liborg.orbylis.settings.ai.so
+%{_libdir}/orbylissettings/system/liborg.orbylis.settings.ai.so
 %{_datadir}/icons/hicolor/*/apps/org.orbylis.settings.ai.*.svg
 
 %changelog
