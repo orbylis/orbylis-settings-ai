@@ -8,6 +8,7 @@ plug_files = files(
     'ToolsModel.vala',
     'ToolsSection.vala',
     'ModelsPage.vala',
+    'OrbyPage.vala',
     'Page.vala',
     'Plug.vala'
 )
@@ -39,7 +40,7 @@ shared_module(
 if get_option('screenshot')
     executable(
         'page-shot',
-        files('AgentList.vala', 'AgentsSection.vala', 'CloudSection.vala', 'ModelsClient.vala', 'ProvidersSection.vala', 'ModelRow.vala', 'ToolsModel.vala', 'ToolsSection.vala', 'ModelsPage.vala', 'Page.vala', 'PageShot.vala'),
+        files('AgentList.vala', 'AgentsSection.vala', 'CloudSection.vala', 'ModelsClient.vala', 'ProvidersSection.vala', 'ModelRow.vala', 'ToolsModel.vala', 'ToolsSection.vala', 'ModelsPage.vala', 'OrbyPage.vala', 'Page.vala', 'PageShot.vala'),
         config_file,
         dependencies: [
             dependency('glib-2.0'), dependency('gio-2.0'), dependency('gobject-2.0'),

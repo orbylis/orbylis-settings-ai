@@ -12,6 +12,8 @@ public class AI.Plug : Switchboard.Plug {
 
         var settings = new Gee.TreeMap<string, string?> (null, null);
         settings.set ("system/ai", null);
+        // Orby's settings button opens its own page
+        settings.set ("system/ai/orby", "orby");
         Object (category: Category.SYSTEM,
                 code_name: "org.orbylis.settings.ai",
                 display_name: _("AI"),
@@ -47,6 +49,7 @@ public class AI.Plug : Switchboard.Plug {
         results.set ("%s → %s → %s".printf (display_name, _("Models"), _("Install a model")), "models");
         results.set ("%s → %s".printf (display_name, _("Cloud Providers")), "providers");
         results.set ("%s → %s".printf (display_name, _("Tools")), "tools");
+        if (AI.OrbyPage.installed ()) results.set ("%s → %s".printf (display_name, _("Orby")), "orby");
         return results;
     }
 }

@@ -33,6 +33,8 @@ public class AI.Page : Gtk.Box {
         stack.add_titled (gate (new ModelsPage ()), "models", _("Models"));
         stack.add_titled (gate (new ProvidersPage ()), "providers", _("Cloud Providers"));
         stack.add_titled (gate (new ToolsPage ()), "tools", _("Tools"));
+        // Only where the assistant is installed
+        if (OrbyPage.installed ()) stack.add_titled (gate (new OrbyPage ()), "orby", _("Orby"));
 
         sidebar = new Switchboard.SettingsSidebar (stack) {
             show_title_buttons = true
@@ -75,7 +77,7 @@ public class AI.Page : Gtk.Box {
         for (var row = list.get_row_at_index (0); row != null; row = list.get_row_at_index (0)) list.remove (row);
     }
 
-    /** Shows one of the pages by its id: general, models, providers or tools */
+    /** Shows one of the pages by its id: general, models, providers, tools or orby */
     public void show_page (string name) {
         if (stack.get_child_by_name (name) != null) stack.visible_child_name = name;
     }

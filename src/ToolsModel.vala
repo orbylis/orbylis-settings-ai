@@ -19,6 +19,8 @@ public class Decl : Object {
     public string tier { get; set; default = "read"; }
     public string[] permissions { get; set; default = {}; }
     public bool undoable { get; set; default = false; }
+    // An act tool that changes no data, such as the volume: it runs without a card
+    public bool immediate { get; set; default = false; }
 }
 
 public class App : Object {
@@ -37,10 +39,10 @@ public class App : Object {
         return result;
     }
 
-    // "allow" for a permission only reads and drafts use, "ask" where a tool that acts uses it
+    // "allow" for a permission that reads, drafts and immediate tools use, "ask" where a tool that changes something uses it
     public string default_for (string permission) {
         foreach (var t in tools.data) {
-            if (t.tier == "act" && permission in t.permissions) return "ask";
+            if (t.tier == "act" && !t.immediate && permission in t.permissions) return "ask";
         }
         return "allow";
     }
@@ -93,6 +95,7 @@ public string plain_permission (string permission) {
         case "calendar.write": return _("Add to your calendar");
         case "tasks.read": return _("Read your tasks");
         case "tasks.write": return _("Add tasks");
+        case "timers.write": return _("Set timers and reminders");
         case "page.read": return _("Read the web page");
         case "page.write": return _("Show things on the web page");
         case "terminal.read": return _("Read terminal output");
@@ -156,7 +159,9 @@ public App? parse (Json.Node? root) {
         app.tools.add (new Decl () {
             name = str (t, "name"), description = str (t, "description"), tier = tier, permissions = perms,
             undoable = t.has_member ("undoable") && t.get_member ("undoable").get_node_type () == Json.NodeType.VALUE
-                       && t.get_member ("undoable").get_value_type () == typeof (bool) && t.get_boolean_member ("undoable")
+                       && t.get_member ("undoable").get_value_type () == typeof (bool) && t.get_boolean_member ("undoable"),
+            immediate = t.has_member ("immediate") && t.get_member ("immediate").get_node_type () == Json.NodeType.VALUE
+                        && t.get_member ("immediate").get_value_type () == typeof (bool) && t.get_boolean_member ("immediate")
         });
     }
     return app;

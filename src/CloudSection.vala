@@ -37,7 +37,7 @@ public class AI.CloudSection : Gtk.Box {
     }
 
     // One request to the model service on its Unix socket (private to the user, answers at once). Returns the status, or 0.
-    private static uint request (string path, string? body, out string reply) {
+    internal static uint request (string path, string? body, out string reply) {
         reply = "";
         try {
             var conn = new SocketClient ().connect (new UnixSocketAddress (socket_path ()));
