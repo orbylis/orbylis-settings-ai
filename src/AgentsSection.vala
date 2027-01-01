@@ -36,6 +36,10 @@ public class AI.AgentsSection : Gtk.Box {
     // Looked at again for a while after a terminal was opened for an agent, until its state changes
     private uint watch_id = 0;
 
+    // The grants name agents, whose names are only known once they have been asked for
+    private delegate void Redraw ();
+    private Redraw? redraw_apps = null;
+
     private static string program () {
         return Environment.get_variable ("ORBYLIS_AGENT_PROGRAM") ?? "orbylis-agent";
     }
@@ -135,7 +139,8 @@ public class AI.AgentsSection : Gtk.Box {
             var app_rows = AI.Page.card_list ();
             append (apps_header);
             append (app_rows);
-            settings.changed[TASK_APPS].connect (() => show_apps (apps_header, app_rows));
+            redraw_apps = () => show_apps (apps_header, app_rows);
+            settings.changed[TASK_APPS].connect (() => redraw_apps ());
             show_apps (apps_header, app_rows);
         }
 
@@ -222,25 +227,47 @@ public class AI.AgentsSection : Gtk.Box {
         settings.set_value (MODELS, saved.end ());
     }
 
-    /** The apps chosen with "Always Allow", each with a way to take that back. Left out when there are none. */
+    /** What was chosen with "Always Allow", each with a way to take it back. Left out when there is nothing. */
     private void show_apps (Gtk.Widget header, Gtk.ListBox rows) {
-        var apps = settings.get_strv (TASK_APPS);
-        header.visible = rows.visible = apps.length > 0;
+        var grants = settings.get_strv (TASK_APPS);
+        header.visible = rows.visible = grants.length > 0;
         AI.Page.clear_list (rows);
-        foreach (var app_id in apps) rows.append (app_row (app_id));
+        foreach (var grant in grants) rows.append (app_row (grant));
     }
 
-    private Gtk.ListBoxRow app_row (string app_id) {
+    /* A grant is "app agent local|cloud", followed by a hash and the title where it is for one task that runs
+     * programs. An app ID alone is from an earlier version, and no longer allows anything. */
+    private Gtk.ListBoxRow app_row (string grant) {
+        var parts = grant.split (" ", 5);
+        var app_id = parts[0];
         var info = new DesktopAppInfo (app_id + ".desktop");
         var icon = info != null ? info.get_icon () : null;
         var box = new Gtk.Box (HORIZONTAL, 12);
         box.append (new Gtk.Image.from_gicon (icon ?? new ThemedIcon ("application-default-icon")) { pixel_size = 32 });
+
+        var text = new Gtk.Box (VERTICAL, 0) { hexpand = true, valign = CENTER };
         // An app that has since been removed is named by its ID
-        box.append (new Gtk.Label (info != null ? info.get_display_name () : app_id) { halign = START, hexpand = true, xalign = 0 });
+        text.append (new Gtk.Label (info != null ? info.get_display_name () : app_id) { halign = START, xalign = 0 });
+        if (parts.length >= 3) {
+            var agent = parts[1];
+            foreach (var known in agents) {
+                if (known.id == parts[1]) agent = known.name;
+            }
+            var where = parts[2] == "local" ? _("on this computer") : _("in the cloud");
+            var what = parts.length == 5 ? _("“%s”, which may run programs").printf (parts[4]) : _("Tasks that only read");
+            var detail = new Gtk.Label ("%s · %s · %s".printf (what, agent, where)) {
+                halign = START, xalign = 0, wrap = true
+            };
+            detail.add_css_class ("small-label");
+            detail.add_css_class ("dim-label");
+            text.append (detail);
+        }
+        box.append (text);
+
         var remove = new Gtk.Button.with_label (_("Remove")) { valign = CENTER };
-        var id = app_id;
+        var held = grant;
         remove.clicked.connect (() => {
-            settings.set_strv (TASK_APPS, AI.AgentList.without (settings.get_strv (TASK_APPS), id));
+            settings.set_strv (TASK_APPS, AI.AgentList.without (settings.get_strv (TASK_APPS), held));
         });
         box.append (remove);
         return new Gtk.ListBoxRow () { child = box, activatable = false };
@@ -278,6 +305,7 @@ public class AI.AgentsSection : Gtk.Box {
             });
             agents = list;
             show_agents ();
+            if (redraw_apps != null) redraw_apps ();
         } catch (Error e) {
             warning ("Could not list the coding agents: %s", e.message);
         }

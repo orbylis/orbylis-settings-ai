@@ -227,6 +227,16 @@ void test_task_apps () {
     press (row_titled (section, "org.example.Two"), "Remove");
     wait_until (() => label_with (section, "org.example.Two") == null);
     assert_cmpuint (agent_settings.get_strv ("task-apps").length, CompareOperator.EQ, 0);
+
+    // A grant says what it covers, and removing one leaves the app's others
+    agent_settings.set_strv ("task-apps", {
+        "org.example.Three claude cloud", "org.example.Three claude local 0abc Build the site"
+    });
+    wait_until (() => label_with (section, "Build the site") != null);
+    assert_nonnull (label_with (section, "Tasks that only read"));
+    press (row_titled (section, "org.example.Three"), "Remove");
+    wait_until (() => label_with (section, "Tasks that only read") == null);
+    assert_nonnull (label_with (section, "Build the site"));
 }
 
 void test_general () {
