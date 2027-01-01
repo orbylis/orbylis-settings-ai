@@ -7,10 +7,12 @@
  * What apps may do when you ask them to use AI: one group per app, with the tools it offers and, for each thing those
  * tools may touch, whether it is allowed, asked about each time, or never. The choices are kept in
  * org.orbylis.ai "tool-permissions". Nothing is shown for an app until it has used AI once and listed its tools.
+ * Below them, what Orby may use of the apps that offer it tools, in each app's own words.
  */
 public class AI.ToolsSection : Gtk.Box {
     private GLib.Settings? settings = null;
     private string dir;
+    private string offered_dir;
     private Gtk.Box groups;
     private Granite.Placeholder empty;
     private const string[] VALUES = { "", "allow", "ask", "never" };
@@ -21,6 +23,11 @@ public class AI.ToolsSection : Gtk.Box {
                Path.build_filename (Environment.get_user_data_dir (), "orbylis-marble", "tools");
     }
 
+    // Beside it, what apps offer Orby
+    public static string default_offered_dir (string dir) {
+        return Path.build_filename (Path.get_dirname (dir), "assistant-tools");
+    }
+
     public static string description () {
         return _("What apps may do for you when you ask them to use AI. Reading and suggesting run on their own; anything that changes something asks you first unless you allow it here.");
     }
@@ -28,6 +35,7 @@ public class AI.ToolsSection : Gtk.Box {
     public ToolsSection (string? dir = null, bool with_header = true) {
         Object (orientation: Gtk.Orientation.VERTICAL, spacing: 12);
         this.dir = dir ?? default_dir ();
+        offered_dir = default_offered_dir (this.dir);
 
         var source = SettingsSchemaSource.get_default ();
         if (source != null) {
@@ -56,8 +64,14 @@ public class AI.ToolsSection : Gtk.Box {
     public void rebuild () {
         for (var c = groups.get_first_child (); c != null; c = groups.get_first_child ()) groups.remove (c);
         var apps = AI.Tools.load_dir (dir);
-        empty.visible = apps.length == 0;
+        var offered = AI.Tools.load_offered (offered_dir);
+        empty.visible = apps.length == 0 && offered.length == 0;
         foreach (var app in apps.data) groups.append (build_app (app));
+        if (offered.length == 0) return;
+        groups.append (new Granite.HeaderLabel (_("Orby May Use")) {
+            secondary_text = _("What Orby may do with other apps. It asks the first time, and you can change your answer here.")
+        });
+        foreach (var app in offered.data) groups.append (build_offered (app));
     }
 
     private Gtk.Widget build_app (AI.Tools.App app) {
@@ -89,6 +103,48 @@ public class AI.ToolsSection : Gtk.Box {
         box.append (new Granite.HeaderLabel (_("What %s may do").printf (app.name)) { margin_top = 6, mnemonic_widget = perm_list });
         box.append (perm_list);
         return box;
+    }
+
+    private Gtk.Widget build_offered (AI.Tools.Offered app) {
+        var list = AI.Page.card_list ();
+        foreach (var p in app.permissions.data) list.append (offered_row (app, p));
+        var box = new Gtk.Box (VERTICAL, 6);
+        box.append (new Granite.HeaderLabel (app.name) { size = H3, mnemonic_widget = list });
+        box.append (list);
+        return box;
+    }
+
+    private Gtk.ListBoxRow offered_row (AI.Tools.Offered app, AI.Tools.Permission permission) {
+        // "Allow" is only there for what the app says may be remembered
+        string[] values = { "", "never" };
+        string[] labels = { _("Ask Each Time"), _("Never") };
+        if (permission.remember) {
+            values = { "", "allow", "never" };
+            labels = { _("Ask Each Time"), _("Always Allow"), _("Never") };
+        }
+        var dropdown = new Gtk.DropDown.from_strings (labels) { valign = CENTER };
+        var current = settings != null
+            ? AI.Tools.get_choice (settings.get_value ("tool-permissions"), app.choice_id (), permission.id) : null;
+        for (var i = 1; i < values.length; i++) {
+            if (values[i] == current) dropdown.selected = i;
+        }
+        if (settings == null) dropdown.sensitive = false;
+        Gtk.Box text;
+        var r = row (permission.label, permission.description, dropdown, out text);
+        if (permission.asks_always) {
+            var caution = new Gtk.Label (_("Sending, paying, running commands and deleting for good are asked about every time.")) {
+                halign = START, xalign = 0, wrap = true
+            };
+            caution.add_css_class (Granite.CssClass.DIM);
+            text.append (caution);
+        }
+        dropdown.notify["selected"].connect (() => {
+            var choice = values[dropdown.selected];
+            if (settings == null) return;
+            settings.set_value ("tool-permissions", AI.Tools.set_choice (settings.get_value ("tool-permissions"),
+                app.choice_id (), permission.id, choice == "" ? null : choice));
+        });
+        return r;
     }
 
     private Gtk.ListBoxRow permission_row (AI.Tools.App app, string permission) {

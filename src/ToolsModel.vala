@@ -9,6 +9,10 @@
  * (org.orbylis.ai, "tool-permissions", an a{ss} of "<app id>|<permission>" to "allow", "ask" or "never").
  * The key and the defaults are the ones Marble.ToolSettings uses: a permission nobody chose runs for tools that read or
  * draft and asks for tools that change something.
+ *
+ * What apps offer Orby (org.orbylis.AssistantTools1) is listed by Marble in ../assistant-tools/<app id>.json, with the
+ * app's own words for each permission. Those choices are keyed "assistant:<app id>|<permission>", a permission nobody
+ * chose is asked about, and "allow" is only for one the app says may be remembered.
  */
 namespace AI.Tools {
 
@@ -54,6 +58,95 @@ public class App : Object {
         }
         return result;
     }
+}
+
+// One permission an app defines for what Orby may do with it
+public class Permission : Object {
+    public string id { get; set; default = ""; }
+    public string label { get; set; default = ""; }
+    public string description { get; set; default = ""; }
+    public bool remember { get; set; default = false; }
+    // The tools under it, as they are declared, and whether any of them is asked about every time
+    public GenericArray<string> tools = new GenericArray<string> ();
+    public bool asks_always { get; set; default = false; }
+}
+
+public class Offered : Object {
+    public string id { get; set; default = ""; }
+    public string name { get; set; default = ""; }
+    public GenericArray<Permission> permissions = new GenericArray<Permission> ();
+
+    // Under what the app's choices are kept
+    public string choice_id () {
+        return "assistant:" + id;
+    }
+}
+
+public GenericArray<Offered> load_offered (string dir) {
+    var apps = new GenericArray<Offered> ();
+    Dir d;
+    try {
+        d = Dir.open (dir);
+    } catch (Error e) {
+        return apps;
+    }
+    string? file;
+    while ((file = d.read_name ()) != null) {
+        if (!file.has_suffix (".json")) continue;
+        try {
+            var parser = new Json.Parser ();
+            parser.load_from_file (Path.build_filename (dir, file));
+            var app = parse_offered (parser.get_root ());
+            if (app != null) apps.add (app);
+        } catch (Error e) {
+            debug ("%s: %s", file, e.message);
+        }
+    }
+    apps.sort ((a, b) => strcmp (a.name.down (), b.name.down ()));
+    return apps;
+}
+
+public Offered? parse_offered (Json.Node? root) {
+    if (root == null || root.get_node_type () != Json.NodeType.OBJECT) return null;
+    var obj = root.get_object ();
+    var id = str (obj, "app");
+    if (id == "") return null;
+    var app = new Offered () { id = id, name = str (obj, "name") != "" ? str (obj, "name") : id };
+    foreach (var p in objects (obj, "permissions")) {
+        if (str (p, "id") == "") continue;
+        app.permissions.add (new Permission () {
+            id = str (p, "id"), label = str (p, "label") != "" ? str (p, "label") : str (p, "id"),
+            description = str (p, "description"), remember = flag (p, "remember")
+        });
+    }
+    foreach (var t in objects (obj, "tools")) {
+        if (str (t, "name") == "" || !t.has_member ("permissions")
+            || t.get_member ("permissions").get_node_type () != Json.NodeType.ARRAY) continue;
+        foreach (var node in t.get_array_member ("permissions").get_elements ()) {
+            if (node.get_node_type () != Json.NodeType.VALUE || node.get_value_type () != typeof (string)) continue;
+            foreach (var p in app.permissions.data) {
+                if (p.id != node.get_string ()) continue;
+                p.tools.add (str (t, "name"));
+                if (flag (t, "always-consent")) p.asks_always = true;
+            }
+        }
+    }
+    return app.permissions.length > 0 ? app : null;
+}
+
+private Json.Object[] objects (Json.Object o, string key) {
+    Json.Object[] result = {};
+    if (!o.has_member (key) || o.get_member (key).get_node_type () != Json.NodeType.ARRAY) return result;
+    foreach (var node in o.get_array_member (key).get_elements ()) {
+        if (node.get_node_type () == Json.NodeType.OBJECT) result += node.get_object ();
+    }
+    return result;
+}
+
+private bool flag (Json.Object o, string key) {
+    if (!o.has_member (key)) return false;
+    var n = o.get_member (key);
+    return n.get_node_type () == Json.NodeType.VALUE && n.get_value_type () == typeof (bool) && n.get_boolean ();
 }
 
 public string plain_tier (string tier) {

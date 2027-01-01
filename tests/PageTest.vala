@@ -547,6 +547,30 @@ void test_tools () {
     section.rebuild ();
     spin (100);
     assert_nonnull (label_with (section, "No Tools Yet"));
+
+    // What an app offers Orby: its own words, and a grant that can be taken back
+    var offered = Path.build_filename (home, "assistant-tools");
+    DirUtils.create_with_parents (offered, 0700);
+    write_file ("assistant-tools/com.example.Notes.json", """{"app":"com.example.Notes","name":"Notes","permissions":[
+        {"id":"notes.read","label":"Read your notes","description":"The text of every note.","remember":true},
+        {"id":"notes.share","label":"Share your notes","remember":false}],"tools":[
+        {"name":"notes.search","permissions":["notes.read"]},
+        {"name":"notes.send","permissions":["notes.share"],"always-consent":true}]}""");
+    settings.set_value ("tool-permissions", new Variant.parsed ("{'assistant:com.example.Notes|notes.read': 'allow'}"));
+    section.rebuild ();
+    spin (100);
+    assert_null (label_with (section, "No Tools Yet"));
+    var read = row_titled (section, "Read your notes");
+    var grant = (Gtk.DropDown) find_all (read, typeof (Gtk.DropDown))[0];
+    assert_cmpuint (grant.selected, CompareOperator.EQ, 1);
+    grant.selected = 0;
+    assert_null (AI.Tools.get_choice (settings.get_value ("tool-permissions"), "assistant:com.example.Notes", "notes.read"));
+    // What may not be remembered cannot be always allowed
+    var share = row_titled (section, "Share your notes");
+    assert_nonnull (label_with (share, "asked about every time"));
+    var choices = (Gtk.DropDown) find_all (share, typeof (Gtk.DropDown))[0];
+    assert_cmpuint (choices.model.get_n_items (), CompareOperator.EQ, 2);
+    FileUtils.remove (Path.build_filename (offered, "com.example.Notes.json"));
 }
 
 void remove_tree (string path) {
